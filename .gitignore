@@ -1,0 +1,11 @@
+runtime/
+*.dll
+*.exe
+*.zip*
+*.fx
+*.lnk
+*.pyc
+__pycache__/
+settings.txt
+.desktop
+*.log
