@@ -3,6 +3,7 @@ import threading, queue, time, sys, os, re
 from pathlib import Path
 from collections import OrderedDict
 import windows as w
+from selection import KEYMSG,BASE
 from scope import Scope
 from core import LANGS
 
@@ -45,7 +46,7 @@ class Translate:
             value=model.translate(word,LANGS[language],stale)
             with self.lock:
                 if not stale():
-                    self.cache[key]=value[:64]
+                    self.cache[key]=' '.join(value.split())
                     if len(self.cache)>512:self.cache.popitem(last=False)
 
 def main():
@@ -88,6 +89,9 @@ def main():
         while True:
             msg=w.w.MSG()
             while w.u.PeekMessageW(w.c.byref(msg),None,0,0,1):
+                if msg.message==KEYMSG:
+                    ribbon.picker.key(msg.wParam-BASE)
+                    continue
                 w.u.TranslateMessage(w.c.byref(msg))
                 w.u.DispatchMessageW(w.c.byref(msg))
             try: line=commands.get(timeout=.032)
@@ -121,13 +125,14 @@ def main():
                 stop=threading.Event()
                 events=queue.SimpleQueue()
                 allowed=Scope.read(ROOT/'apps.txt')
-                reader=threading.Thread(target=w.worker,args=(events,stop,allowed),daemon=True)
+                reader=threading.Thread(target=w.worker,args=(events,stop,allowed,ribbon.picker),daemon=True)
                 reader.start()
             if stop.is_set():continue
             while not events.empty(): last,current,_=events.get_nowait()
-            if time.monotonic()-last>.55:current=None
+            if time.monotonic()-last>1.2:current=None
             if current and (w.fg()!=current[0] or not w.visible(current[1])):current=None
             pairs=translations.submit(current[3] if current else (),lang)
+            if current and pairs and pairs[0][0]!=current[3][0][0]:pairs=[]
             ribbon.update(current,pairs)
     finally:
         stop.set()

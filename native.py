@@ -158,7 +158,7 @@ class Model:
         self.reset(self.mem,False)
         out=bytearray()
         buf=c.create_string_buffer(512)
-        for step in range(42):
+        for step in range(min(160,256-n)):
             if cancel():return ''
             if self.decode(self.ctx,self.batch(tokens,n)):raise RuntimeError('decode failed')
             t=self.sample(self.sampler,self.ctx,-1)
@@ -166,10 +166,10 @@ class Model:
             size=self.piece(self.vocab,t,buf,len(buf),0,False)
             if size<=0:break
             out.extend(buf.raw[:size])
-            if b'\n' in out and out.strip():break
+
             tokens[0]=t
             n=1
-        return out.decode('utf8','ignore').strip().split('\n')[0].strip('“”" ')
+        return out.decode('utf8','ignore').strip().strip('“”" ')
 
     def close(self):
         fn(ll,'llama_sampler_free',None,P)(self.sampler)

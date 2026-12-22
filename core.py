@@ -20,12 +20,12 @@ def parse(nodes, marked):
         if r <= x or b <= y:
             continue
         cy = (y+b)/2
-        m = re.fullmatch(r'([1-9])[.、．:：\s]*([\u3400-\u9fff]{1,24})', v)
+        m = re.fullmatch(r'([1-9])[.、．:：\s]*([\u3400-\u9fff]{1,64})', v)
         if m:
             indexed.setdefault(int(m[1]), m[2])
         elif re.fullmatch(r'[1-9][.、．:：]?', v):
             nums.append((int(v[0]), r, cy, b-y))
-        elif re.fullmatch(r'[\u3400-\u9fff]{1,24}', v):
+        elif re.fullmatch(r'[\u3400-\u9fff]{1,64}', v):
             labels.append((x, cy, v))
             if node.role in (50007,50011,50029):  # ListItem, MenuItem, DataItem
                 items.append((x, cy, v))

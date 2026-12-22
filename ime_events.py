@@ -69,7 +69,7 @@ class CandidateEvents:
                     node = walker.GetParentElement(node)
         if self.panel:
             stamp, owner, host, node = self.panel
-            if owner == active and time.monotonic()-stamp < 12 and not node.CurrentIsOffscreen:
+            if owner == active and node.CurrentProcessId == host and not node.CurrentIsOffscreen:
                 return host, node
             self.panel = None
         return None
